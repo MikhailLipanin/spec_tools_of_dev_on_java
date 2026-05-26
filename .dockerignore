@@ -1,0 +1,7 @@
+.git
+.gitignore
+target/
+*.md
+docs/
+logs/
+otp_codes.txt

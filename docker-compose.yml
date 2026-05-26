@@ -1,0 +1,61 @@
+services:
+
+  postgres:
+    image: postgres:17
+    container_name: otp-postgres
+    environment:
+      POSTGRES_DB: otpdb
+      POSTGRES_USER: otp
+      POSTGRES_PASSWORD: otp
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U otp -d otpdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: otp-mailhog
+    ports:
+      - "1025:1025"   # SMTP
+      - "8025:8025"   # Web UI: http://localhost:8025
+
+  smpp-simulator:
+    image: bitsensedev/smpp-sim:latest
+    platform: linux/amd64
+    container_name: otp-smpp
+    ports:
+      - "2775:2775"
+      - "8989:8989"   # SMPPSim web UI
+
+  app:
+    build: .
+    container_name: otp-app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/otpdb
+      SPRING_DATASOURCE_USERNAME: otp
+      SPRING_DATASOURCE_PASSWORD: otp
+      SPRING_MAIL_HOST: mailhog
+      SPRING_MAIL_PORT: 1025
+      APP_SMPP_HOST: smpp-simulator
+      APP_SMPP_PORT: 2775
+      APP_SMPP_SYSTEM_ID: bitsense
+      APP_SMPP_PASSWORD: pass12345
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mailhog:
+        condition: service_started
+      smpp-simulator:
+        condition: service_started
+    volumes:
+      - ./logs:/app/logs
+
+volumes:
+  postgres_data:

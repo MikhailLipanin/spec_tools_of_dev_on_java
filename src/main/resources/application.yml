@@ -1,0 +1,35 @@
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/otpdb
+    username: otp
+    password: otp
+    driver-class-name: org.postgresql.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+  mail:
+    host: localhost
+    port: 1025
+    username: ""
+    password: ""
+    properties:
+      mail.smtp.auth: false
+      mail.smtp.starttls.enable: false
+    from: noreply@otp.local
+
+app:
+  jwt:
+    secret: "dGhpcyBpcyBhIHZlcnkgbG9uZyBzZWNyZXQga2V5IGZvciBqd3Qgc2lnbmluZyBwdXJwb3Nlcw=="
+    expiration-ms: 3600000
+  telegram:
+    bot-token: "<BOT_TOKEN>"
+  smpp:
+    host: localhost
+    port: 2775
+    system-id: bitsense
+    password: pass12345
+    source-addr: OTPService
